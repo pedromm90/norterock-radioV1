@@ -10,4 +10,5 @@
 // Copia esa URL aquí. Los metadatos (status-json.xsl) se derivan
 // automáticamente de esta misma URL por el reproductor.
 
-const STREAM_URL = "https://costumes-dealt-sega-double.trycloudflare.com/stream";
+const STREAM_URL =
+  "https://campbell-neutral-builds-boom.trycloudflare.com/stream";
