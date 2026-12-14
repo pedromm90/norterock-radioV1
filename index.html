@@ -219,7 +219,76 @@
           <!-- Se llena automáticamente con JavaScript -->
         </ul>
       </section>
+
+      <!-- CHAT DE CHATANGO -->
+      <section class="chat-section" aria-label="Chat en vivo">
+        <div class="section-header">
+          <h3>Chat en vivo</h3>
+        </div>
+        <div class="chatango-embed">
+          <!--
+            Configuración del chat en un <script> INERTE (type="application/json").
+            - El JSON ya no se interpreta como JavaScript: evita SyntaxError en consola
+              y el error del validador W3C en esta línea.
+            - emb.js la localiza solo por el id "cid..." y lee su innerHTML, así que
+            el servicio sigue funcionando igual.
+            - El style NO se puede quitar: emb.js lo lee para dimensionar el iframe.
+          -->
+          <script
+            type="application/json"
+            id="cid0020000458210008306"
+            style="width: 100%;height: 100%;"
+          >{"handle":"norterockradiov1","arch":"js","styles":{"a":"242424","b":100,"c":"FFFFFF","d":"FFFFFF","k":"242424","l":"242424","m":"242424","n":"FFFFFF","p":"10","q":"242424","r":100,"fwtickm":1}}</script>
+
+          <!--
+            Cargador de Chatango con https:// explícito.
+            La URL relativa "//st.chatango.com/..." falla con net::ERR_FAILED cuando
+            la página no se sirve por http(s) y puede bloquearse como contenido mixto.
+          -->
+          <script
+            data-cfasync="false"
+            async
+            src="https://st.chatango.com/js/gz/emb.js"
+          ></script>
+
+          <!--
+            Chatango crea el iframe sin atributo title (error de Lighthouse "frame-title").
+            Se le asigna con un sondeo acotado: en móvil Chatango mueve el iframe a
+            document.body, por eso se busca en todo el documento y no en el contenedor.
+          -->
+          <script>
+            (function () {
+              "use strict";
+              try {
+                var tries = 0;
+                var timer = setInterval(function () {
+                  try {
+                    var frames = document.querySelectorAll('iframe[src*="chatango"]');
+                    for (var i = 0; i < frames.length; i++) {
+                      if (!frames[i].title) {
+                        frames[i].title = "Chat en vivo de Norte Rock Radio";
+                      }
+                    }
+                    if (frames.length) {
+                      clearInterval(timer);
+                      return;
+                    }
+                  } catch (e) {
+                    clearInterval(timer);
+                    return;
+                  }
+                  if (++tries >= 40) clearInterval(timer);
+                }, 250);
+              } catch (e) {
+                /* Nunca debe romper la página principal */
+              }
+            })();
+          </script>
+        </div>
+      </section>
     </main>
+
+    
 
     <!-- PIE DE PÁGINA DE 3 COLUMNAS -->
     <footer>
