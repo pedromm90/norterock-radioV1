@@ -242,7 +242,7 @@ function inicializarReproductor() {
 
   // --- EVENTOS DEL AUDIO: mantienen el badge y el botón sincronizados ---
   audio.addEventListener("waiting", () => {
-    // Buffering: la señal dejó de llegar un momento (se conserva el botón ⏸)
+    // Buffering: la señal dejó de llegar un momento (se conserva el icono de pausa)
     if (reproduciendo || cargandoSenal) iniciarCargaSenal();
   });
 
@@ -294,7 +294,11 @@ function inicializarReproductor() {
   setInterval(obtenerMetadatosEnVivo, 25000);
 }
 
-// Sincroniza el botón play: icono ▶/⏸ y efecto de cargando
+// Iconos SVG (heredan el color del botón; evitan los emoji a color del sistema)
+const ICONO_PLAY = `<svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>`;
+const ICONO_PAUSA = `<svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`;
+
+// Sincroniza el botón play: icono play/pausa y efecto de cargando
 function sincronizarBotonPlay() {
   const btn = document.getElementById("playPauseBtn");
   if (!btn) return;
@@ -305,7 +309,7 @@ function sincronizarBotonPlay() {
 
   btn.classList.toggle("btn-play--loading", enCarga);
   btn.setAttribute("aria-busy", enCarga ? "true" : "false");
-  btn.textContent = reproduciendo ? "⏸" : "▶";
+  btn.innerHTML = reproduciendo ? ICONO_PAUSA : ICONO_PLAY;
 }
 
 // Cambia el estado del badge y el texto del reproductor

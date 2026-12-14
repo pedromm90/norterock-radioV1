@@ -410,6 +410,27 @@ main {
   transition: var(--transition);
 }
 
+/* Los iconos heredan el color del botón (blanco) en vez de renderizarse como emoji */
+.btn-play svg,
+.btn-stop svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.btn-play .icon-play {
+  width: 32px;
+  height: 32px;
+  margin-left: 3px; /* compensa visualmente el triángulo dentro del círculo */
+}
+
+.btn-stop svg {
+  width: 26px;
+  height: 26px;
+}
+
 .btn-play:hover {
   transform: scale(1.08);
   background: var(--primary-dark);
