@@ -213,7 +213,10 @@ main {
 /* --- LOGO / INFORMACIÓN DE LA EMISORA --- */
 .station-info {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  text-align: center;
   margin-bottom: 2rem;
 }
 
@@ -223,6 +226,10 @@ main {
   border-radius: 20px;
   padding: 1rem;
   box-shadow: 0 15px 25px -10px rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
 }
 
 .station-logo img {
@@ -234,8 +241,9 @@ main {
 }
 
 .station-details {
-  margin-left: 1.5rem;
+  width: 100%;
   max-width: 600px;
+  margin: 1.5rem auto 0;
 }
 
 .station-name {
@@ -243,12 +251,16 @@ main {
   color:  var(--text-main);
   margin-bottom: 0.5rem;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  overflow-wrap: break-word;
 }
 
 .station-description {
   font-size: 1rem;
   color: var(--text-muted);
   line-height: 1.5;
+  margin: 0 auto;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 /* --- REPRODUCTOR ONLINE --- */
@@ -581,6 +593,18 @@ main {
   display: block;
 }
 
+/*
+ * Chatango en smartphones: con "Full width ticker on mobile" (fwtickm) el
+ * servicio coloca una barra fija en la parte inferior de la ventana. En ese
+ * caso se oculta esta sección para no duplicar el chat. La clase la añade el
+ * script de detección del <head> usando el mismo criterio de user-agent que
+ * Chatango (solo teléfonos; en tablets y escritorio se mantiene la caja
+ * responsive).
+ */
+html.chatango-mobile .chat-section {
+  display: none;
+}
+
 /* --- TARJETAS DE NOTICIAS Y NOVEDADES --- */
 .page-title {
   font-size: 2rem;
@@ -883,6 +907,33 @@ footer {
     padding-top: 3rem;
   }
 
+  .station-info {
+    margin-bottom: 1.5rem;
+  }
+
+  .station-logo {
+    padding: 0.75rem;
+    border-radius: 16px;
+  }
+
+  .station-logo img {
+    width: 130px;
+    height: 130px;
+  }
+
+  .station-details {
+    margin-top: 1.25rem;
+    padding: 0 0.25rem;
+  }
+
+  .station-name {
+    font-size: 1.6rem;
+  }
+
+  .station-description {
+    font-size: 0.95rem;
+  }
+
   .album-art-wrapper {
     margin: 0 auto;
     width: 150px;
@@ -921,8 +972,24 @@ footer {
     font-size: 1.6rem;
   }
 
+  .station-logo {
+    padding: 0.6rem;
+  }
+
   .station-logo img {
     width: 120px;
     height: 120px;
+  }
+
+  .station-details {
+    margin-top: 1rem;
+  }
+
+  .station-name {
+    font-size: 1.4rem;
+  }
+
+  .station-description {
+    font-size: 0.9rem;
   }
 }

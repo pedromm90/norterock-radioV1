@@ -54,6 +54,29 @@
     />
     <link rel="stylesheet" href="css/styles.css" />
 
+    <!--
+      Chatango muestra su barra inferior (ticker) solo en teléfonos, según el
+      user-agent. Se replica ese mismo criterio para ocultar .chat-section y
+      dejar únicamente la barra del servicio (regla en css/styles.css).
+    -->
+    <script>
+      (function () {
+        "use strict";
+        try {
+          var ua = navigator.userAgent.toLowerCase();
+          var isPhone =
+            ua.indexOf("mobile") !== -1 &&
+            ua.indexOf("kindle") === -1 &&
+            ua.indexOf("ipad") === -1;
+          if (isPhone) {
+            document.documentElement.classList.add("chatango-mobile");
+          }
+        } catch (e) {
+          /* La página debe seguir funcionando aunque falle la detección */
+        }
+      })();
+    </script>
+
     <!-- Datos estructurados: RadioStation + WebSite -->
     <script type="application/ld+json">
       {
@@ -233,6 +256,12 @@
             - emb.js la localiza solo por el id "cid..." y lee su innerHTML, así que
             el servicio sigue funcionando igual.
             - El style NO se puede quitar: emb.js lo lee para dimensionar el iframe.
+            - Size "Responsive": el iframe ocupa el 100% del contenedor
+              (.chatango-embed) tanto a lo ancho como a lo alto.
+            - "fwtickm": 1 activa la barra (ticker) a todo el ancho en la parte
+              inferior de la pantalla en smartphones. En ese caso la sección
+              .chat-section se oculta desde CSS para no duplicar el chat; el
+              iframe lo añade Chatango directamente al body.
           -->
           <script
             type="application/json"
@@ -287,8 +316,6 @@
         </div>
       </section>
     </main>
-
-    
 
     <!-- PIE DE PÁGINA DE 3 COLUMNAS -->
     <footer>
