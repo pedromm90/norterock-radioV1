@@ -11,4 +11,4 @@
 // automáticamente de esta misma URL por el reproductor.
 
 const STREAM_URL =
-  "https://campbell-neutral-builds-boom.trycloudflare.com/stream";
+  "https://newspapers-kits-sprint-extending.trycloudflare.com/stream";
