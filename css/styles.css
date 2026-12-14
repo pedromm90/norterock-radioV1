@@ -594,15 +594,21 @@ main {
 }
 
 /*
- * Chatango en smartphones: con "Full width ticker on mobile" (fwtickm) el
- * servicio coloca una barra fija en la parte inferior de la ventana. En ese
- * caso se oculta esta sección para no duplicar el chat. La clase la añade el
- * script de detección del <head> usando el mismo criterio de user-agent que
- * Chatango (solo teléfonos; en tablets y escritorio se mantiene la caja
- * responsive).
+ * Chatango en smartphones (Smartphone):
+ * Con "Full width ticker on mobile" (fwtickm) Chatango inserta su iframe como
+ * primer hijo de <body> (barra fija inferior, ~7.5% del alto de pantalla) y
+ * deja vacío el contenedor .chatango-embed. Se oculta la sección para no
+ * duplicar el chat ni mostrar una caja vacía; la clase la añade el script del
+ * <head> con el mismo criterio de user-agent que usa emb.js de Chatango
+ * (solo teléfonos; en tablets y escritorio se mantiene la caja responsive).
  */
 html.chatango-mobile .chat-section {
   display: none;
+}
+
+/* Reserva espacio para que la barra inferior de Chatango no tape el pie de página. */
+html.chatango-mobile body {
+  padding-bottom: 8vh;
 }
 
 /* --- TARJETAS DE NOTICIAS Y NOVEDADES --- */

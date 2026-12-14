@@ -55,9 +55,14 @@
     <link rel="stylesheet" href="css/styles.css" />
 
     <!--
-      Chatango muestra su barra inferior (ticker) solo en teléfonos, según el
-      user-agent. Se replica ese mismo criterio para ocultar .chat-section y
-      dejar únicamente la barra del servicio (regla en css/styles.css).
+      Chatango Responsive:
+      Con "Full width ticker on mobile" (fwtickm) Chatango muestra el chat como
+      barra fija en la parte inferior SOLO en teléfonos, usando su propia
+      detección de user-agent (contiene "mobile", excluyendo Kindle e iPad).
+      Se replica ese mismo criterio para ocultar .chat-section desde CSS y dejar
+      únicamente la barra del servicio. En tablets y escritorio se conserva la
+      caja responsive embebida en la página.
+      Se ejecuta en el <head> para que la clase exista antes de pintar el chat.
     -->
     <script>
       (function () {
@@ -258,10 +263,10 @@
             - El style NO se puede quitar: emb.js lo lee para dimensionar el iframe.
             - Size "Responsive": el iframe ocupa el 100% del contenedor
               (.chatango-embed) tanto a lo ancho como a lo alto.
-            - "fwtickm": 1 activa la barra (ticker) a todo el ancho en la parte
-              inferior de la pantalla en smartphones. En ese caso la sección
-              .chat-section se oculta desde CSS para no duplicar el chat; el
-              iframe lo añade Chatango directamente al body.
+            - "fwtickm": 1 activa la barra a todo el ancho en la parte inferior
+              de la pantalla en smartphones. En ese caso la sección
+              .chat-section se oculta desde CSS para no duplicar el chat ni
+              dejar una caja vacía; Chatango inserta el iframe en <body>.
           -->
           <script
             type="application/json"
