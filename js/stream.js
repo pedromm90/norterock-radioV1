@@ -11,4 +11,4 @@
 // automáticamente de esta misma URL por el reproductor.
 
 const STREAM_URL =
-  "https://newspapers-kits-sprint-extending.trycloudflare.com/stream";
+  "https://massachusetts-reprint-namespace-writer.trycloudflare.com/stream";
