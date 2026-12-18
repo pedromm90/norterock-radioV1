@@ -11,4 +11,4 @@
 // automáticamente de esta misma URL por el reproductor.
 
 const STREAM_URL =
-  "https://massachusetts-reprint-namespace-writer.trycloudflare.com/stream";
+  "https://warner-strip-cove-construct.trycloudflare.com/stream";
