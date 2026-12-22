@@ -11,4 +11,4 @@
 // automáticamente de esta misma URL por el reproductor.
 
 const STREAM_URL =
-  "https://vessels-volvo-sue-acceptance.trycloudflare.com/stream";
+  "https://channels-districts-adopt-removed.trycloudflare.com/stream";
