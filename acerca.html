@@ -1,257 +1,334 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acerca de Norte Rock Radio – Emisora de Rock y Pop en Línea</title>
+    <meta
+      name="description"
+      content="Conoce la historia, misión y visión de Norte Rock Radio: la emisora digital de rock y pop que transmite de lunes a domingo de 6:00 p. m. a 11:00 p. m. (Hora Colombia) para el mundo."
+    />
+    <meta name="author" content="Norte Rock Radio" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="theme-color" content="#141414" />
+    <link
+      rel="canonical"
+      href="https://norterockradiov1.vercel.app/acerca.html"
+    />
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acerca de Norte Rock Radio – Emisora de Rock y Pop en Línea</title>
-  <meta name="description"
-    content="Conoce la historia, misión y visión de Norte Rock Radio: la emisora digital de rock y pop que transmite 24/7 desde Colombia para el mundo.">
-  <meta name="author" content="Norte Rock Radio">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="theme-color" content="#141414">
-  <link rel="canonical" href="https://norterockradiov1.vercel.app/acerca.html">
+    <!-- Favicon -->
+    <link rel="icon" href="img/logo_norte_rock.webp" type="image/png" />
+    <link rel="apple-touch-icon" href="img/logo_norte_rock.webp" />
 
-  <!-- Favicon -->
-  <link rel="icon" href="img/logo_norte_rock.png" type="image/png">
-  <link rel="apple-touch-icon" href="img/logo_norte_rock.png">
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Norte Rock Radio" />
+    <meta property="og:locale" content="es_CO" />
+    <meta
+      property="og:title"
+      content="Acerca de Norte Rock Radio – Emisora de Rock y Pop en Línea"
+    />
+    <meta
+      property="og:description"
+      content="Historia, misión y visión de Norte Rock Radio, la emisora digital de rock y pop con programación semanal de lunes a domingo de 6:00 p. m. a 11:00 p. m. (Hora Colombia)."
+    />
+    <meta
+      property="og:url"
+      content="https://norterockradiov1.vercel.app/acerca.html"
+    />
+    <meta
+      property="og:image"
+      content="https://norterockradiov1.vercel.app/img/logo_norte_rock.webp"
+    />
+    <meta property="og:image:alt" content="Logo de Norte Rock Radio" />
+    <meta property="og:image:width" content="1254" />
+    <meta property="og:image:height" content="1254" />
 
-  <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Norte Rock Radio">
-  <meta property="og:locale" content="es_CO">
-  <meta property="og:title" content="Acerca de Norte Rock Radio – Emisora de Rock y Pop en Línea">
-  <meta property="og:description"
-    content="Historia, misión y visión de Norte Rock Radio, la emisora digital de rock y pop disponible 24/7 en todo el mundo.">
-  <meta property="og:url" content="https://norterockradiov1.vercel.app/acerca.html">
-  <meta property="og:image" content="https://norterockradiov1.vercel.app/img/logo_norte_rock.png">
-  <meta property="og:image:alt" content="Logo de Norte Rock Radio">
-  <meta property="og:image:width" content="1254">
-  <meta property="og:image:height" content="1254">
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Acerca de Norte Rock Radio – Emisora de Rock y Pop en Línea"
+    />
+    <meta
+      name="twitter:description"
+      content="Historia, misión y visión de Norte Rock Radio, con programación semanal de lunes a domingo de 6:00 p. m. a 11:00 p. m. (Hora Colombia)."
+    />
+    <meta
+      name="twitter:image"
+      content="https://norterockradiov1.vercel.app/img/logo_norte_rock.webp"
+    />
+    <meta name="twitter:image:alt" content="Logo de Norte Rock Radio" />
 
-  <!-- Twitter / X Card -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Acerca de Norte Rock Radio – Emisora de Rock y Pop en Línea">
-  <meta name="twitter:description"
-    content="Historia, misión y visión de Norte Rock Radio, la emisora digital de rock y pop disponible 24/7.">
-  <meta name="twitter:image" content="https://norterockradiov1.vercel.app/img/logo_norte_rock.png">
-  <meta name="twitter:image:alt" content="Logo de Norte Rock Radio">
+    <!-- Tipografías: preconnect + carga del CSS de fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
 
-  <!-- Tipografías: preconnect + carga del CSS de fuentes -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
-  <link rel="stylesheet" href="css/styles.css">
-
-  <!-- Datos estructurados: AboutPage + BreadcrumbList -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "AboutPage",
-          "@id": "https://norterockradiov1.vercel.app/acerca.html#page",
-          "name": "Acerca de Norte Rock Radio",
-          "url": "https://norterockradiov1.vercel.app/acerca.html",
-          "inLanguage": "es-CO",
-          "isPartOf": { "@id": "https://norterockradiov1.vercel.app/#website" },
-          "about": { "@id": "https://norterockradiov1.vercel.app/#organization" },
-          "description": "Historia, misión y visión de Norte Rock Radio, emisora digital de rock y pop."
-        },
-        {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Inicio",
-              "item": "https://norterockradiov1.vercel.app/"
+    <!-- Datos estructurados: AboutPage + BreadcrumbList -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "AboutPage",
+            "@id": "https://norterockradiov1.vercel.app/acerca.html#page",
+            "name": "Acerca de Norte Rock Radio",
+            "url": "https://norterockradiov1.vercel.app/acerca.html",
+            "inLanguage": "es-CO",
+            "isPartOf": {
+              "@id": "https://norterockradiov1.vercel.app/#website"
             },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Acerca de la emisora",
-              "item": "https://norterockradiov1.vercel.app/acerca.html"
-            }
-          ]
-        }
-      ]
-    }
-  </script>
-  <style>
-    .about-hero {
-      background: linear-gradient(145deg, #242424, #101010);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 2.5rem;
-      margin-bottom: 2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
+            "about": {
+              "@id": "https://norterockradiov1.vercel.app/#organization"
+            },
+            "description": "Historia, misión y visión de Norte Rock Radio, emisora digital de rock y pop con programación semanal de lunes a domingo de 6:00 p. m. a 11:00 p. m. (Hora Colombia)."
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Inicio",
+                "item": "https://norterockradiov1.vercel.app/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Acerca de la emisora",
+                "item": "https://norterockradiov1.vercel.app/acerca.html"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <style>
+      .about-hero {
+        background: linear-gradient(145deg, #242424, #101010);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
 
-    .about-hero p {
-      color: var(--text-muted);
-      font-size: 1.05rem;
-      line-height: 1.8;
-    }
+      .about-hero p {
+        color: var(--text-muted);
+        font-size: 1.05rem;
+        line-height: 1.8;
+      }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 2.5rem;
-    }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+      }
 
-    .stat-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 1.8rem;
-      text-align: center;
-      transition: var(--transition);
-    }
+      .stat-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 1.8rem;
+        text-align: center;
+        transition: var(--transition);
+      }
 
-    .stat-card:hover {
-      border-color: var(--primary);
-      transform: translateY(-4px);
-    }
+      .stat-card:hover {
+        border-color: var(--primary);
+        transform: translateY(-4px);
+      }
 
-    .stat-number {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: var(--primary);
-      display: block;
-      margin-bottom: 0.4rem;
-    }
+      .stat-number {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--primary);
+        display: block;
+        margin-bottom: 0.4rem;
+      }
 
-    .stat-label {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-  </style>
-</head>
+      .stat-label {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
 
-<body>
-  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
 
-  <header>
-    <nav class="navbar">
-      <a href="index.html" class="brand">
-        <img src="img/logo_norte_rock.png" alt="Norte Rock Radio" class="brand-logo" width="58" height="58">
-      </a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="index.html">Inicio</a></li>
-        <li><a href="noticias.html">Noticias</a></li>
-        <li><a href="novedades.html">Novedades</a></li>
-      </ul>
-    </nav>
-  </header>
-
-  <main id="contenido">
-    <nav class="breadcrumbs" aria-label="Migas de pan">
-      <a href="index.html">Inicio</a>
-      <span aria-hidden="true">›</span>
-      <span aria-current="page">Acerca de la emisora</span>
-    </nav>
-
-    <h1 class="page-title">Acerca de Norte Rock Radio</h1>
-    <p class="page-subtitle">Conectando emociones a través de la música y la radio digital.</p>
-
-    <section class="about-hero">
-      <h2>Nuestra Historia</h2>
-      <p><strong>Norte Rock Radio</strong> nació con el propósito de reinventar la experiencia de escuchar radio, combinando
-        la calidez de la locución tradicional con la tecnología del streaming digital de alta fidelidad.</p>
-      <p>Desde nuestros inicios, nos hemos dedicado a curar una programación variada que incluye éxitos contemporáneos,
-        clásicos inolvidables, cultura musical y espacios informativos diseñados para acompañar a nuestros oyentes en el
-        trabajo, en casa o en movimiento.</p>
-    </section>
-
-    <section class="stats-grid">
-      <div class="stat-card">
-        <span class="stat-number">24/7</span>
-        <span class="stat-label">Transmisión ininterrumpida en vivo</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-number">100%</span>
-        <span class="stat-label">Audio digital cristalino</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-number">+50K</span>
-        <span class="stat-label">Oyentes mensuales conectados</span>
-      </div>
-    </section>
-
-    <div class="cards-grid">
-      <article class="card">
-        <div class="card-banner" style="background: linear-gradient(135deg, #2b2b2b, #8a8a8a);">🎯</div>
-        <div class="card-body">
-          <span class="card-tag">Propósito</span>
-          <h3>Nuestra Misión</h3>
-          <p>Brindar entretenimiento, información veraz y compañía musical de primer nivel mediante una plataforma
-            accesible desde cualquier dispositivo en el mundo.</p>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-banner" style="background: linear-gradient(135deg, #e11d24, #2b2b2b);">🚀</div>
-        <div class="card-body">
-          <span class="card-tag">Proyección</span>
-          <h3>Nuestra Visión</h3>
-          <p>Consolidarnos como la emisora online de referencia en innovación tecnológica, interacción con la audiencia
-            y difusión del talento musical emergente.</p>
-        </div>
-      </article>
-    </div>
-  </main>
-
-  <!-- PIE DE PÁGINA DE 3 COLUMNAS -->
-  <footer>
-    <div class="footer-grid">
-      <!-- Columna 1: Logo de la emisora -->
-      <div class="footer-col">
+    <header>
+      <nav class="navbar">
         <a href="index.html" class="brand">
-          <img src="img/logo_norte_rock.png" alt="Norte Rock Radio" class="brand-logo brand-logo--footer" width="74"
-            height="74" loading="lazy" decoding="async">
+          <img
+            src="img/logo_norte_rock.webp"
+            alt="Norte Rock Radio"
+            class="brand-logo"
+            width="58"
+            height="58"
+          />
         </a>
-        <p>Transmitiendo la mejor selección musical las 24 horas del día, los 7 días de la semana. Tu compañía digital
-          en cualquier lugar del mundo.</p>
-      </div>
-
-      <!-- Columna 2: Formulario de contacto -->
-      <div class="footer-col">
-        <h2>Contáctanos</h2>
-        <form class="contact-form" id="contactForm">
-          <input type="text" placeholder="Tu nombre" required>
-          <input type="email" placeholder="Tu correo electrónico" required>
-          <textarea rows="2" placeholder="Pide tu canción o déjanos un saludo..." required></textarea>
-          <button type="submit">Enviar mensaje</button>
-        </form>
-      </div>
-
-      <!-- Columna 3: Links legales e institucionales -->
-      <div class="footer-col">
-        <h2>Información Legal</h2>
-        <ul class="footer-links">
-          <li><a href="privacidad.html">Políticas de privacidad</a>
-          </li>
-          <li><a href="terminos.html">Términos del servicio</a></li>
-          <li><a href="acerca.html">Acerca de la emisora</a></li>
-
-          <!-- <a href="#privacidad" onclick="mostrarAviso(event, 'Políticas de Privacidad')">Políticas de privacidad</a> -->
-          <!-- <a href="#terminos" onclick="mostrarAviso(event, 'Términos del Servicio')">Términos del servicio</a> -->
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">
+          ☰
+        </button>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="noticias.html">Noticias</a></li>
+          <li><a href="novedades.html">Novedades</a></li>
         </ul>
+      </nav>
+    </header>
+
+    <main id="contenido">
+      <nav class="breadcrumbs" aria-label="Migas de pan">
+        <a href="index.html">Inicio</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Acerca de la emisora</span>
+      </nav>
+
+      <h1 class="page-title">Acerca de Norte Rock Radio</h1>
+      <p class="page-subtitle">
+        Conectando emociones a través de la música y la radio digital.
+      </p>
+
+      <section class="about-hero">
+        <h2>Nuestra Historia</h2>
+        <p>
+          <strong>Norte Rock Radio</strong> nació con el propósito de reinventar
+          la experiencia de escuchar radio, combinando la calidez de la locución
+          tradicional con la tecnología del streaming digital de alta fidelidad.
+        </p>
+        <p>
+          Desde nuestros inicios, nos hemos dedicado a curar una programación
+          variada que incluye éxitos contemporáneos, clásicos inolvidables,
+          cultura musical y espacios informativos diseñados para acompañar a
+          nuestros oyentes en el trabajo, en casa o en movimiento.
+        </p>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-number">6–11 PM</span>
+          <span class="stat-label"
+            >Programación de lunes a domingo (Hora Colombia)</span
+          >
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">100%</span>
+          <span class="stat-label">Audio digital cristalino</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">+50K</span>
+          <span class="stat-label">Oyentes mensuales conectados</span>
+        </div>
+      </section>
+
+      <div class="cards-grid">
+        <article class="card">
+          <div
+            class="card-banner"
+            style="background: linear-gradient(135deg, #2b2b2b, #8a8a8a)"
+          >
+            🎯
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Propósito</span>
+            <h3>Nuestra Misión</h3>
+            <p>
+              Brindar entretenimiento, información veraz y compañía musical de
+              primer nivel mediante una plataforma accesible desde cualquier
+              dispositivo en el mundo.
+            </p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div
+            class="card-banner"
+            style="background: linear-gradient(135deg, #e11d24, #2b2b2b)"
+          >
+            🚀
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Proyección</span>
+            <h3>Nuestra Visión</h3>
+            <p>
+              Consolidarnos como la emisora online de referencia en innovación
+              tecnológica, interacción con la audiencia y difusión del talento
+              musical emergente.
+            </p>
+          </div>
+        </article>
       </div>
-    </div>
-    <div class="footer-bottom">
-      &copy; 2026 Norte Rock Radio. Todos los derechos reservados.
-    </div>
-  </footer>
+    </main>
 
-  <script src="js/app.js"></script>
+    <!-- PIE DE PÁGINA DE 3 COLUMNAS -->
+    <footer>
+      <div class="footer-grid">
+        <!-- Columna 1: Logo de la emisora -->
+        <div class="footer-col">
+          <a href="index.html" class="brand">
+            <img
+              src="img/logo_norte_rock.webp"
+              alt="Norte Rock Radio"
+              class="brand-logo brand-logo--footer"
+              width="74"
+              height="74"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <p>
+            Transmitiendo la mejor selección musical de lunes a domingo, de 6:00
+            p. m. a 11:00 p. m. (Hora Colombia). Tu compañía digital en
+            cualquier lugar del mundo.
+          </p>
+        </div>
 
-</body>
+        <!-- Columna 2: Formulario de contacto -->
+        <div class="footer-col">
+          <h2>Contáctanos</h2>
+          <form class="contact-form" id="contactForm">
+            <input type="text" placeholder="Tu nombre" required />
+            <input type="email" placeholder="Tu correo electrónico" required />
+            <textarea
+              rows="2"
+              placeholder="Pide tu canción o déjanos un saludo..."
+              required
+            ></textarea>
+            <button type="submit">Enviar mensaje</button>
+          </form>
+        </div>
 
+        <!-- Columna 3: Links legales e institucionales -->
+        <div class="footer-col">
+          <h2>Información Legal</h2>
+          <ul class="footer-links">
+            <li><a href="privacidad.html">Políticas de privacidad</a></li>
+            <li><a href="terminos.html">Términos del servicio</a></li>
+            <li><a href="acerca.html">Acerca de la emisora</a></li>
+
+            <!-- <a href="#privacidad" onclick="mostrarAviso(event, 'Políticas de Privacidad')">Políticas de privacidad</a> -->
+            <!-- <a href="#terminos" onclick="mostrarAviso(event, 'Términos del Servicio')">Términos del servicio</a> -->
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 Norte Rock Radio. Todos los derechos reservados.
+      </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+  </body>
 </html>
