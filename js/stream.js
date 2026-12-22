@@ -11,4 +11,4 @@
 // automáticamente de esta misma URL por el reproductor.
 
 const STREAM_URL =
-  "https://channels-districts-adopt-removed.trycloudflare.com/stream";
+  "https://blonde-rob-encounter-specially.trycloudflare.com/stream";
