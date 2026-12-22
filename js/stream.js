@@ -11,4 +11,4 @@
 // automáticamente de esta misma URL por el reproductor.
 
 const STREAM_URL =
-  "https://blonde-rob-encounter-specially.trycloudflare.com/stream";
+  "https://cover-introducing-peace-princeton.trycloudflare.com/stream";
