@@ -2,7 +2,7 @@
 // 1. LOGO RADIAL GENÉRICO (SVG DINÁMICO)
 // ==========================================
 const GENERIC_RADIO_LOGO = `
-<svg viewBox="0 0 200 200" xmlns="http://w3.org">
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
     <defs>
         <linearGradient id="radioGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#242424"/>
@@ -87,6 +87,15 @@ let errorLocal = false; // El <audio> reportó error (stream caído o inválido)
 let urlStream = ""; // URL real de la señal (leída desde index.html)
 let timeoutCarga = null;
 let intentoReproduccion = 0; // Número de intento de play (evita carreras)
+
+// Estado de la búsqueda de álbum y carátula (iTunes Search API)
+let claveTrackActual = ""; // Último track detectado en los metadatos
+let solicitudEnriquecimiento = 0; // Permite descartar respuestas de tracks anteriores
+
+const CACHE_METADATOS_KEY = "radioMetadataCacheV1";
+const CACHE_METADATOS_TTL = 7 * 24 * 60 * 60 * 1000; // 7 días
+const CACHE_NO_ENCONTRADO_TTL = 24 * 60 * 60 * 1000; // 1 día
+const ITUNES_COUNTRIES = ["GB", "US"];
 
 function inicializarReproductor() {
   const audio = document.getElementById("radioStream");
@@ -289,7 +298,7 @@ function inicializarReproductor() {
   renderizarHistorial();
   iniciarCargaSenal();
 
-  // Conexión real con el servidor Icecast (status-json.xsl)
+  // Conexión real con el servidor Icecast de Caster.fm (status-json.xsl)
   obtenerMetadatosEnVivo();
   setInterval(obtenerMetadatosEnVivo, 25000);
 }
@@ -353,12 +362,396 @@ function iniciarCargaSenal() {
   }, TIEMPO_MAX_CARGA);
 }
 
-// La URL de la señal vive en index.html: <source src="https://.../stream">
-// Los metadatos se leen del MISMO servidor (mismo dominio → mismo CORS)
+// URL de los metadatos en vivo. En Caster.fm se configura explícitamente en
+// js/stream.js (STREAM_METADATA_URL); si no, se intenta derivar de la señal.
 function obtenerUrlMetadatos() {
-  const stream = urlStream || "";
+  if (typeof STREAM_METADATA_URL !== "undefined" && STREAM_METADATA_URL) {
+    return String(STREAM_METADATA_URL).trim();
+  }
+  const stream = (urlStream || "").split("?")[0];
   if (!stream) return "";
   return stream.replace(/\/stream\/?$/, "/status-json.xsl");
+}
+
+// Caster.fm puede devolver `source` como objeto, arreglo o indexado por mount.
+function obtenerFuenteActiva(data) {
+  const fuente = data && data.icestats && data.icestats.source;
+  if (!fuente || typeof fuente !== "object") return null;
+
+  if (Array.isArray(fuente)) {
+    return (
+      fuente.find(
+        (item) =>
+          item && (item["display-title"] || item.title || item.server_name),
+      ) ||
+      fuente[0] ||
+      null
+    );
+  }
+
+  const claves = Object.keys(fuente);
+  if (claves.length > 0 && claves.every((clave) => clave.startsWith("/"))) {
+    return fuente[claves[0]] || null;
+  }
+
+  return fuente;
+}
+
+function obtenerTituloFuente(fuente) {
+  if (!fuente) return "";
+  const metadata =
+    fuente.metadata && typeof fuente.metadata === "object"
+      ? fuente.metadata
+      : {};
+  const candidatos = [
+    fuente["display-title"],
+    fuente.title,
+    fuente["current-song"],
+    metadata.x_icy_title,
+    metadata.title,
+    metadata["display-title"],
+  ];
+  for (const candidato of candidatos) {
+    if (typeof candidato === "string" && candidato.trim() !== "") {
+      return candidato.trim();
+    }
+  }
+  return "";
+}
+
+// Caster.fm suele anteponer "Estación - " o "Música - " al título.
+function separarArtistaTitulo(titulo, estacion) {
+  let bruto = String(titulo || "").trim();
+  const prefijos = ["Música", "Musica"];
+  const nombreEstacion = String(estacion || "").trim();
+  if (nombreEstacion) prefijos.push(nombreEstacion);
+
+  let cambio = true;
+  while (cambio && bruto) {
+    cambio = false;
+    for (const prefijo of prefijos) {
+      if (!prefijo) continue;
+      const inicio = bruto.slice(0, prefijo.length);
+      if (inicio.toLocaleLowerCase("es") !== prefijo.toLocaleLowerCase("es")) {
+        continue;
+      }
+      const resto = bruto.slice(prefijo.length);
+      if (/^\s*[-–—:]\s+/.test(resto)) {
+        bruto = resto.replace(/^\s*[-–—:]\s+/, "").trim();
+        cambio = true;
+        break;
+      }
+    }
+  }
+
+  // Formato "Artista - Título" (el título puede contener más guiones).
+  const separador = bruto.match(/^([\s\S]+?)\s+[-–—]\s+([\s\S]+)$/);
+  if (separador) {
+    return {
+      artist: separador[1].trim(),
+      title: separador[2].trim(),
+    };
+  }
+  return { artist: "", title: bruto };
+}
+
+function normalizarTexto(texto) {
+  return String(texto || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/['’`]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function partesArtista(nombre) {
+  return String(nombre || "")
+    .split(/\s*(?:\/|&|,|;|\+|\bfeat\.?\b|\bft\.?\b|\bwith\b|\band\b)\s*/i)
+    .map((parte) => normalizarTexto(parte))
+    .filter(Boolean);
+}
+
+function normalizarTituloBase(titulo) {
+  const sinParentesis = String(titulo || "").replace(
+    /\([^)]*\)|\[[^\]]*\]/g,
+    " ",
+  );
+  return normalizarTexto(sinParentesis);
+}
+
+// Quita sufijos como "- Live in Tokio '95" para buscar la canción base.
+function tituloBaseEmisora(titulo) {
+  const bruto = String(titulo || "").trim();
+  return (
+    bruto.replace(
+      /\s+[-–—]\s+(?:live|en vivo|remix|remaster|acoustic|acústico|instrumental|versión|version)\b[\s\S]*$/i,
+      "",
+    ) || bruto
+  );
+}
+
+function claveDeTrack(track) {
+  return `${normalizarTexto(track && track.artist)}|${normalizarTexto(
+    track && track.title,
+  )}`;
+}
+
+function leerCacheMetadatos() {
+  try {
+    const bruto = localStorage.getItem(CACHE_METADATOS_KEY);
+    const datos = bruto ? JSON.parse(bruto) : {};
+    return datos && typeof datos === "object" ? datos : {};
+  } catch (error) {
+    return {};
+  }
+}
+
+function guardarCacheMetadatos(cache) {
+  try {
+    localStorage.setItem(CACHE_METADATOS_KEY, JSON.stringify(cache));
+  } catch (error) {
+    // Sin localStorage la búsqueda simplemente se repite en cada track
+  }
+}
+
+function ampliarPortadaItunes(url) {
+  const limpia = String(url || "").trim();
+  if (!/^https:\/\//i.test(limpia)) return "";
+  return limpia.replace(/\/\d+x\d+bb\.(jpe?g|png)$/i, "/600x600bb.$1");
+}
+
+function puntuarResultadoItunes(
+  resultado,
+  artistasTrack,
+  tituloBaseTrack,
+  tituloCompletoTrack,
+) {
+  const artistaResultado = String(
+    (resultado && resultado.artistName) || "",
+  ).trim();
+  const tituloResultado = String(
+    (resultado && resultado.trackName) || "",
+  ).trim();
+  if (!tituloResultado) return -Infinity;
+
+  const artistasResultado = partesArtista(artistaResultado);
+  const artistaCompletoResultado = normalizarTexto(artistaResultado);
+  const artistaCompletoTrack = artistasTrack.join(" ");
+
+  let puntajeArtista = 0;
+  if (
+    artistaCompletoResultado &&
+    artistaCompletoResultado === artistaCompletoTrack
+  ) {
+    puntajeArtista = 3;
+  } else if (
+    artistasResultado.some((parte) =>
+      artistasTrack.some(
+        (propia) =>
+          parte === propia || parte.includes(propia) || propia.includes(parte),
+      ),
+    )
+  ) {
+    puntajeArtista = 2;
+  }
+  if (puntajeArtista === 0) return -Infinity;
+
+  const tituloBaseResultado = normalizarTituloBase(tituloResultado);
+  const tituloCompletoResultado = normalizarTexto(tituloResultado);
+  let puntajeTitulo = 0;
+  if (tituloBaseResultado && tituloBaseResultado === tituloBaseTrack) {
+    puntajeTitulo = 3;
+  } else if (
+    tituloCompletoResultado &&
+    (tituloCompletoResultado.includes(tituloBaseTrack) ||
+      tituloBaseTrack.includes(tituloCompletoResultado))
+  ) {
+    puntajeTitulo = 2;
+  }
+  if (puntajeTitulo === 0) return -Infinity;
+
+  const trackEsLive = /\blive\b|\ben vivo\b/.test(tituloCompletoTrack);
+  const resultadoTexto = `${tituloCompletoResultado} ${normalizarTexto(
+    resultado.collectionName || "",
+  )}`;
+  let bonus = 0;
+
+  if (trackEsLive && /\blive\b/.test(resultadoTexto)) bonus += 1;
+  if (!trackEsLive && /\blive\b/.test(resultadoTexto)) bonus -= 1;
+  if (
+    /\b(karaoke|tribute|instrumental)\b/.test(resultadoTexto) &&
+    !/\b(karaoke|tribute|instrumental)\b/.test(tituloCompletoTrack)
+  ) {
+    bonus -= 5;
+  }
+  if (/\bremix\b/.test(tituloCompletoTrack) && /\bremix\b/.test(resultadoTexto)) {
+    bonus += 1;
+  }
+
+  return puntajeArtista * 100 + puntajeTitulo * 50 + bonus;
+}
+
+function elegirMejorResultadoItunes(
+  resultados,
+  artistasTrack,
+  tituloBaseTrack,
+  tituloCompletoTrack,
+) {
+  let mejor = null;
+  let mejorPuntaje = -Infinity;
+
+  for (const resultado of resultados || []) {
+    const puntaje = puntuarResultadoItunes(
+      resultado,
+      artistasTrack,
+      tituloBaseTrack,
+      tituloCompletoTrack,
+    );
+    if (puntaje > mejorPuntaje) {
+      mejorPuntaje = puntaje;
+      mejor = resultado;
+    }
+  }
+
+  return mejor;
+}
+
+async function consultarItunes(termino, country) {
+  const url =
+    "https://itunes.apple.com/search?term=" +
+    encodeURIComponent(termino) +
+    "&entity=song&limit=10&country=" +
+    encodeURIComponent(country);
+
+  const controlador = new AbortController();
+  const timeout = setTimeout(() => controlador.abort(), 8000);
+  try {
+    const respuesta = await fetch(url, { signal: controlador.signal });
+    if (!respuesta.ok) return [];
+    const datos = await respuesta.json();
+    return Array.isArray(datos && datos.results) ? datos.results : [];
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+// Busca álbum y carátula en iTunes usando artista + título.
+async function buscarAlbumYPortada(artist, title) {
+  const artistasTrack = partesArtista(artist);
+  const tituloLimpio = String(title || "").trim();
+  if (artistasTrack.length === 0 || !tituloLimpio) return null;
+
+  const tituloCompletoTrack = normalizarTexto(tituloLimpio);
+  const baseEmisora = tituloBaseEmisora(tituloLimpio);
+  const tituloBaseTrack = normalizarTituloBase(baseEmisora);
+  if (!tituloBaseTrack) return null;
+
+  const terminos = [`${artist} ${tituloLimpio}`.trim()];
+  const terminoBase = `${artist} ${baseEmisora}`.trim();
+  if (normalizarTexto(terminoBase) !== normalizarTexto(terminos[0])) {
+    terminos.push(terminoBase);
+  }
+
+  for (const country of ITUNES_COUNTRIES) {
+    for (const termino of terminos) {
+      try {
+        const resultados = await consultarItunes(termino, country);
+        const mejor = elegirMejorResultadoItunes(
+          resultados,
+          artistasTrack,
+          tituloBaseTrack,
+          tituloCompletoTrack,
+        );
+        if (mejor) {
+          return {
+            album: String(mejor.collectionName || "").trim(),
+            cover: ampliarPortadaItunes(mejor.artworkUrl100),
+          };
+        }
+      } catch (error) {
+        // Sin red o cuota temporal: se intenta el siguiente país/término
+      }
+    }
+  }
+
+  return null;
+}
+
+async function obtenerExtrasTrack(track) {
+  const clave = claveDeTrack(track);
+  const cache = leerCacheMetadatos();
+  const entrada = cache[clave];
+  const ahora = Date.now();
+
+  if (entrada && typeof entrada === "object") {
+    const ttl = entrada.noEncontrado
+      ? CACHE_NO_ENCONTRADO_TTL
+      : CACHE_METADATOS_TTL;
+    if (ahora - Number(entrada.timestamp || 0) < ttl) {
+      return {
+        album: entrada.album || "",
+        cover: entrada.cover || "",
+      };
+    }
+  }
+
+  const resultado = await buscarAlbumYPortada(track.artist, track.title);
+  const nuevo = resultado
+    ? {
+        album: resultado.album || "",
+        cover: resultado.cover || "",
+        timestamp: ahora,
+        noEncontrado: false,
+      }
+    : { album: "", cover: "", timestamp: ahora, noEncontrado: true };
+
+  const cacheActual = leerCacheMetadatos();
+  cacheActual[clave] = nuevo;
+
+  // Limitar el caché a 80 tracks para no crecer indefinidamente
+  const claves = Object.keys(cacheActual);
+  if (claves.length > 80) {
+    claves.sort(
+      (a, b) =>
+        Number(cacheActual[a].timestamp || 0) -
+        Number(cacheActual[b].timestamp || 0),
+    );
+    for (const vieja of claves.slice(0, claves.length - 80)) {
+      delete cacheActual[vieja];
+    }
+  }
+  guardarCacheMetadatos(cacheActual);
+
+  return { album: nuevo.album, cover: nuevo.cover };
+}
+
+async function enriquecerTrack(track) {
+  const clave = claveDeTrack(track);
+  const miSolicitud = ++solicitudEnriquecimiento;
+
+  try {
+    const extras = await obtenerExtrasTrack(track);
+    if (miSolicitud !== solicitudEnriquecimiento) return;
+    if (!ultimoTrack || claveDeTrack(ultimoTrack) !== clave) return;
+    if (!extras.album && !extras.cover) return;
+    if (
+      ultimoTrack.album === (extras.album || "") &&
+      ultimoTrack.cover === (extras.cover || "")
+    ) {
+      return;
+    }
+
+    ultimoTrack = {
+      ...ultimoTrack,
+      album: extras.album || "",
+      cover: extras.cover || "",
+    };
+    renderizarTrack();
+  } catch (error) {
+    console.log("No fue posible obtener el álbum o la carátula del track.");
+  }
 }
 
 // Función para obtener metadatos reales del servidor de streaming (JSON de Icecast)
@@ -369,7 +762,7 @@ async function obtenerMetadatosEnVivo() {
     const response = await fetch(url);
     if (!response.ok) return;
     const data = await response.json();
-    const fuente = data && data.icestats && data.icestats.source;
+    const fuente = obtenerFuenteActiva(data);
 
     // Sin fuente = nadie está emitiendo → la señal está desconectada
     if (!fuente) {
@@ -381,26 +774,37 @@ async function obtenerMetadatosEnVivo() {
 
     senalDetectada = true;
 
-    // Icecast/Liquidsoap envía "Estación - Artista - Título" en `title`
-    let bruto = (fuente.title || "").trim();
-    const estacion = (fuente.server_name || "").trim();
-    if (
-      estacion &&
-      bruto.toLowerCase().startsWith(estacion.toLowerCase() + " - ")
-    ) {
-      bruto = bruto.slice(estacion.length + 3).trim();
+    const tituloBruto = obtenerTituloFuente(fuente);
+    const estacion = String(
+      fuente.server_name ||
+        (typeof STREAM_STATION_NAME !== "undefined" && STREAM_STATION_NAME) ||
+        "Norte Rock Radio",
+    ).trim();
+    const { artist, title } = separarArtistaTitulo(tituloBruto, estacion);
+
+    const trackBase = {
+      title,
+      artist: artist || estacion,
+      album: "",
+      cover: "",
+    };
+
+    const claveNueva = claveDeTrack(trackBase);
+    let trackParaMostrar = trackBase;
+
+    if (claveNueva === claveTrackActual && ultimoTrack) {
+      // Misma canción: conservar el álbum/carátula ya consultados
+      trackParaMostrar = {
+        ...trackBase,
+        album: ultimoTrack.album || "",
+        cover: ultimoTrack.cover || "",
+      };
+    } else {
+      claveTrackActual = claveNueva;
+      enriquecerTrack(trackBase);
     }
 
-    const partes = bruto.split(" - ");
-    const artista = partes.length > 1 ? partes[0].trim() : "";
-    const titulo = partes.length > 1 ? partes.slice(1).join(" - ").trim() : bruto;
-
-    actualizarMetadatos({
-      title: titulo,
-      artist: artista || fuente.server_name || "",
-      album: "",
-      cover: "", // Icecast no envía carátula → se usará el logo radial genérico
-    });
+    actualizarMetadatos(trackParaMostrar);
 
     // Si no hay reproducción en curso y no se pidió stop, la emisora está en vivo.
     // Durante un buffering (CARGANDO con audio activo) no se fuerza el estado.
@@ -423,6 +827,46 @@ async function obtenerMetadatosEnVivo() {
 function actualizarMetadatos(track) {
   ultimoTrack = track || null;
   renderizarTrack();
+}
+
+// Muestra la carátula (o el logo radial genérico si no hay/no carga)
+function pintarPortada(artContainer, cover, tituloFinal) {
+  const portada = String(cover || "").trim();
+  const marca = portada || "__logo__";
+
+  // Evita reconstruir la imagen en cada sondeo de metadatos
+  if (artContainer.dataset.portada === marca) return;
+  artContainer.dataset.portada = marca;
+  artContainer.textContent = "";
+
+  if (!portada) {
+    artContainer.innerHTML = GENERIC_RADIO_LOGO;
+    return;
+  }
+
+  const img = document.createElement("img");
+  img.src = portada;
+  img.alt = `Carátula de ${tituloFinal}`;
+  img.decoding = "async";
+  img.addEventListener(
+    "error",
+    () => {
+      if (artContainer.dataset.portada !== marca) return;
+      artContainer.textContent = "";
+      artContainer.innerHTML = GENERIC_RADIO_LOGO;
+    },
+    { once: true },
+  );
+  artContainer.appendChild(img);
+}
+
+function escaparHtml(texto) {
+  return String(texto || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 // Pinta la información del reproductor según el estado actual de la señal
@@ -467,16 +911,14 @@ function renderizarTrack() {
   albumEl.textContent = albumFinal ? `Álbum: ${albumFinal}` : "Álbum: --";
 
   // Si hay carátula válida se muestra; si no, se inserta el logo radial genérico
-  if (
+  const portadaFinal =
     estadoSenal === ESTADO.EN_VIVO &&
     tieneMetadatos &&
     track.cover &&
     track.cover.trim() !== ""
-  ) {
-    artContainer.innerHTML = `<img src="${track.cover}" alt="Carátula de ${tituloFinal}" onerror="this.parentElement.innerHTML = GENERIC_RADIO_LOGO;">`;
-  } else {
-    artContainer.innerHTML = GENERIC_RADIO_LOGO;
-  }
+      ? track.cover.trim()
+      : "";
+  pintarPortada(artContainer, portadaFinal, tituloFinal);
 
   // Sin señal activa no se registra nada en el historial
   if (estadoSenal !== ESTADO.EN_VIVO) {
@@ -544,12 +986,12 @@ function renderizarHistorial() {
       (song) => `
         <li class="history-item">
             <div class="history-song-details">
-                <strong>${song.title}</strong>
-                <span>${song.artist}</span>
+                <strong>${escaparHtml(song.title)}</strong>
+                <span>${escaparHtml(song.artist)}</span>
             </div>
             <div class="history-timestamp">
-                <div>📅 ${song.fecha}</div>
-                <div>🕒 ${song.hora}</div>
+                <div>📅 ${escaparHtml(song.fecha)}</div>
+                <div>🕒 ${escaparHtml(song.hora)}</div>
             </div>
         </li>
     `,

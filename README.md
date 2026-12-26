@@ -22,20 +22,24 @@ Proyecto radial, musical y de actualidad.
 | `404.html` | Página de error (`noindex`) |
 | `sitemap.xml` / `robots.txt` | Archivos para los buscadores |
 
-### Cambiar la URL de la transmisión (stream)
+### Transmisión y metadatos (Caster.fm)
 
-La URL del stream vive en un solo archivo: **`js/stream.js`** (se carga antes que `js/app.js`).
+La configuración de la señal vive en un solo archivo: **`js/stream.js`** (se carga antes que `js/app.js`).
 
-Cada vez que ejecutas `~/iniciar-radio.sh`, Cloudflare genera un túnel nuevo. Copia la URL
-que imprime el script en `STREAM_URL`:
+- `STREAM_URL`: URL HTTPS del stream de Caster.fm con el token público de escucha del reproductor (no es la contraseña de fuente). Si Caster.fm renueva ese token, actualiza la URL aquí.
+- `STREAM_METADATA_URL`: endpoint Icecast `status-json.xsl` del que se leen el artista y el título en vivo.
+- `STREAM_STATION_NAME`: nombre de la emisora para quitar prefijos como `Norte Rock Radio - ` o `Música - ` de los títulos.
 
 ```js
 // js/stream.js
-const STREAM_URL = "https://TU-TUNNEL.trycloudflare.com/stream";
+const STREAM_URL =
+  "https://morcast.caster.fm:16023/lg0B0?token=TOKEN_PUBLICO";
+const STREAM_METADATA_URL =
+  "https://morcast.caster.fm:16023/status-json.xsl";
+const STREAM_STATION_NAME = "Norte Rock Radio";
 ```
 
-Los metadatos (`status-json.xsl`) y el estado del badge se derivan automáticamente de esa
-misma URL, así que no hay que tocar ningún HTML.
+El reproductor consulta los metadatos aproximadamente cada 25 segundos. El álbum y la carátula se buscan en la API pública de iTunes usando artista + título; si no hay coincidencia o la imagen falla, se muestra el logo radial genérico. Los resultados quedan en caché en `localStorage` para no repetir consultas.
 
 ## SEO aplicado
 
