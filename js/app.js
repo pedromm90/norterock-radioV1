@@ -112,9 +112,12 @@ function inicializarReproductor() {
 
   if (urlConfigurada) {
     urlStream = urlConfigurada;
-    if (fuenteEl) fuenteEl.setAttribute("src", urlStream);
+    audio.setAttribute("src", urlStream);
   } else if (fuenteEl) {
     urlStream = fuenteEl.getAttribute("src") || fuenteEl.src || "";
+    if (urlStream) audio.setAttribute("src", urlStream);
+  } else {
+    urlStream = audio.getAttribute("src") || "";
   }
 
   if (!urlStream) {
@@ -126,35 +129,23 @@ function inicializarReproductor() {
   // Volumen inicial según el valor del slider
   if (volumeSlider) audio.volume = Number(volumeSlider.value);
 
-  // Si la fuente fue retirada por el botón de stop, se vuelve a montar
-  function reconectarFuente() {
+  // Si la fuente fue retirada por el botón de stop o falló, se vuelve a asignar
+  function reconectarFuente(forzar) {
     if (!urlStream) return;
-    const actual = audio.querySelector("source");
-    if (actual) {
-      if (!actual.getAttribute("src")) actual.setAttribute("src", urlStream);
-      return;
+    if (forzar || !audio.getAttribute("src")) {
+      audio.setAttribute("src", urlStream);
     }
-    const nuevaFuente = document.createElement("source");
-    nuevaFuente.setAttribute("src", urlStream);
-    nuevaFuente.setAttribute("type", "audio/mpeg");
-    audio.appendChild(nuevaFuente);
   }
 
   // Play: pide la señal y muestra el estado CARGANDO hasta que suene
   function iniciarReproduccion() {
-    reconectarFuente();
+    reconectarFuente(detenido || errorLocal);
     const miIntento = ++intentoReproduccion;
     detenido = false;
     errorLocal = false;
     cargandoSenal = true;
     iniciarCargaSenal();
     sincronizarBotonPlay(); // Muestra el efecto de cargando
-
-    try {
-      audio.load();
-    } catch (error) {
-      // Algunos navegadores lanzan si aún no hay recursos que cargar
-    }
 
     audio
       .play()
@@ -256,7 +247,8 @@ function inicializarReproductor() {
   });
 
   audio.addEventListener("stalled", () => {
-    if (reproduciendo || cargandoSenal) iniciarCargaSenal();
+    // En streams en vivo los navegadores móviles emiten stalled durante buffering normal
+    if (cargandoSenal && !reproduciendo) iniciarCargaSenal();
   });
 
   audio.addEventListener("loadstart", () => {
@@ -283,11 +275,16 @@ function inicializarReproductor() {
   audio.addEventListener(
     "error",
     () => {
+      // Ignorar el error que algunos navegadores lanzan al vaciar src en Stop
+      if (detenido) return;
       // La señal se cayó o la URL del stream dejó de responder
       clearTimeout(timeoutCarga);
       reproduciendo = false;
       cargandoSenal = false;
       errorLocal = true;
+      if (audio.error) {
+        console.warn("Error de audio:", audio.error.code, audio.error.message);
+      }
       sincronizarBotonPlay();
       cambiarEstadoSenal(ESTADO.SIN_SENAL);
     },
