@@ -39,7 +39,7 @@ const STREAM_METADATA_URL =
 const STREAM_STATION_NAME = "Norte Rock Radio";
 ```
 
-El reproductor consulta los metadatos aproximadamente cada 25 segundos. El álbum se muestra junto al título y la carátula se usa como miniatura únicamente en el historial; si no hay coincidencia o la imagen falla, se muestra el logo radial genérico. Los resultados quedan en caché en `localStorage` para no repetir consultas.
+El reproductor consulta los metadatos aproximadamente cada 25 segundos. El álbum y la carátula se buscan en la API pública de iTunes usando artista + título; la carátula se muestra en el reproductor y como miniatura en el historial. Si no hay coincidencia o la imagen falla, se muestra el logo radial genérico. Los resultados quedan en caché en `localStorage` para no repetir consultas.
 
 ## SEO aplicado
 
