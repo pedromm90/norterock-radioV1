@@ -829,23 +829,24 @@ function actualizarMetadatos(track) {
   renderizarTrack();
 }
 
-// Muestra la carátula (o el logo radial genérico si no hay/no carga)
+// Muestra la carátula como miniatura (o el logo radial si no hay/no carga)
 function pintarPortada(artContainer, cover, tituloFinal) {
   const portada = String(cover || "").trim();
-  const marca = portada || "__logo__";
+  const portadaSegura = /^https:\/\//i.test(portada) ? portada : "";
+  const marca = portadaSegura || "__logo__";
 
   // Evita reconstruir la imagen en cada sondeo de metadatos
   if (artContainer.dataset.portada === marca) return;
   artContainer.dataset.portada = marca;
   artContainer.textContent = "";
 
-  if (!portada) {
+  if (!portadaSegura) {
     artContainer.innerHTML = GENERIC_RADIO_LOGO;
     return;
   }
 
   const img = document.createElement("img");
-  img.src = portada;
+  img.src = portadaSegura;
   img.alt = `Carátula de ${tituloFinal}`;
   img.decoding = "async";
   img.addEventListener(
@@ -910,15 +911,16 @@ function renderizarTrack() {
   artistEl.textContent = artistaFinal;
   albumEl.textContent = albumFinal ? `Álbum: ${albumFinal}` : "Álbum: --";
 
-  // Si hay carátula válida se muestra; si no, se inserta el logo radial genérico
-  const portadaFinal =
+  // La imagen de metadatos se usa únicamente como miniatura en el historial;
+  // el recuadro principal del reproductor conserva siempre el logo radial.
+  const portadaMetadata =
     estadoSenal === ESTADO.EN_VIVO &&
     tieneMetadatos &&
     track.cover &&
     track.cover.trim() !== ""
       ? track.cover.trim()
       : "";
-  pintarPortada(artContainer, portadaFinal, tituloFinal);
+  pintarPortada(artContainer, "", tituloFinal);
 
   // Sin señal activa no se registra nada en el historial
   if (estadoSenal !== ESTADO.EN_VIVO) {
@@ -945,6 +947,7 @@ function renderizarTrack() {
   registrarEnHistorial({
     title: tituloFinal,
     artist: artistaFinal,
+    cover: portadaMetadata,
     fecha: fechaFormateada,
     hora: horaFormateada,
   });
@@ -953,16 +956,26 @@ function renderizarTrack() {
 function registrarEnHistorial(item) {
   let historial = JSON.parse(localStorage.getItem("radioHistory")) || [];
 
-  // Evitar duplicados consecutivos de la misma canción
+  // Evitar duplicados consecutivos de la misma canción. Si la carátula
+  // llega después del primer render, actualizar la miniatura registrada.
   if (
     historial.length > 0 &&
     historial[0].title === item.title &&
     historial[0].artist === item.artist
   ) {
+    const portadaNueva = String(item.cover || "").trim();
+    if (portadaNueva && historial[0].cover !== portadaNueva) {
+      historial[0].cover = portadaNueva;
+      localStorage.setItem("radioHistory", JSON.stringify(historial));
+      renderizarHistorial();
+    }
     return;
   }
 
-  historial.unshift(item);
+  historial.unshift({
+    ...item,
+    cover: String(item.cover || "").trim(),
+  });
   // Conservar las últimas 15 canciones
   if (historial.length > 15) historial.pop();
 
@@ -985,9 +998,12 @@ function renderizarHistorial() {
     .map(
       (song) => `
         <li class="history-item">
-            <div class="history-song-details">
-                <strong>${escaparHtml(song.title)}</strong>
-                <span>${escaparHtml(song.artist)}</span>
+            <div class="history-song">
+                <div class="history-thumb" data-cover="${escaparHtml(song.cover || "")}" data-title="${escaparHtml(song.title || "")}"></div>
+                <div class="history-song-details">
+                    <strong>${escaparHtml(song.title)}</strong>
+                    <span>${escaparHtml(song.artist)}</span>
+                </div>
             </div>
             <div class="history-timestamp">
                 <div>📅 ${escaparHtml(song.fecha)}</div>
@@ -997,4 +1013,8 @@ function renderizarHistorial() {
     `,
     )
     .join("");
+
+  historyList.querySelectorAll(".history-thumb").forEach((thumb) => {
+    pintarPortada(thumb, thumb.dataset.cover || "", thumb.dataset.title || "");
+  });
 }
