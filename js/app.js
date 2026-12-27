@@ -829,7 +829,7 @@ function actualizarMetadatos(track) {
   renderizarTrack();
 }
 
-// Muestra la carátula (o el logo radial genérico si no hay/no carga)
+// Muestra la carátula como miniatura (o el logo radial si no hay/no carga)
 function pintarPortada(artContainer, cover, tituloFinal) {
   const portada = String(cover || "").trim();
   const portadaSegura = /^https:\/\//i.test(portada) ? portada : "";
@@ -911,15 +911,16 @@ function renderizarTrack() {
   artistEl.textContent = artistaFinal;
   albumEl.textContent = albumFinal ? `Álbum: ${albumFinal}` : "Álbum: --";
 
-  // Si hay carátula válida se muestra; si no, se inserta el logo radial genérico
-  const portadaFinal =
+  // La imagen de metadatos se usa únicamente como miniatura en el historial;
+  // el recuadro principal del reproductor conserva siempre el logo radial.
+  const portadaMetadata =
     estadoSenal === ESTADO.EN_VIVO &&
     tieneMetadatos &&
     track.cover &&
     track.cover.trim() !== ""
       ? track.cover.trim()
       : "";
-  pintarPortada(artContainer, portadaFinal, tituloFinal);
+  pintarPortada(artContainer, "", tituloFinal);
 
   // Sin señal activa no se registra nada en el historial
   if (estadoSenal !== ESTADO.EN_VIVO) {
@@ -946,7 +947,7 @@ function renderizarTrack() {
   registrarEnHistorial({
     title: tituloFinal,
     artist: artistaFinal,
-    cover: portadaFinal,
+    cover: portadaMetadata,
     fecha: fechaFormateada,
     hora: horaFormateada,
   });
